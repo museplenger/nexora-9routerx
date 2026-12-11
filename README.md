@@ -10,7 +10,7 @@
 ## Quick Start
 
 ```bash
-docker run -p 20128:20128 ghcr.io/yanstd888/9routerx:latest
+docker run -p 20128:20128 ghcr.io/museplenger/9routerx:latest
 # Dashboard: http://127.0.0.1:20128
 ```
 

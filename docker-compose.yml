@@ -1,6 +1,6 @@
 services:
   9routerx:
-    image: ghcr.io/yanstd888/9routerx:latest
+    image: ghcr.io/museplenger/9routerx:latest
     network_mode: host
     volumes:
       - ./data:/data
