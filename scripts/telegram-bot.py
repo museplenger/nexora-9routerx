@@ -101,8 +101,9 @@ def delete_msg(chat, mid):
         tg("deleteMessage", {"chat_id": chat, "message_id": mid})
 
 def send(chat, text, kb=MENU):
-    tg("sendMessage", {"chat_id": chat, "text": text, "parse_mode": "HTML",
-                       "reply_markup": kb, "disable_web_page_preview": True})
+    payload={"chat_id": chat, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
+    if kb: payload["reply_markup"]=kb
+    tg("sendMessage", payload)
 
 def allowed(uid):
     ids = load_conf().get("allowed_ids", [])
@@ -158,14 +159,20 @@ def handle_text(chat, uid, text):
         c,d=router().generic("POST","/api/proxy-pools",{"name":name,"url":url,"proxyUrl":url,"type":"http"})
         send(chat, f"{'✅' if c in (200,201) else '⚠️'} Proxy pool <b>{name}</b>: {c} {str(d)[:180]}")
         return
-    if step == "chpw":
-        state.pop(chat,None); new=text.strip()
+    if step == "chpw_current":
+        cur=text.strip(); r=Router(cur); c,d=r.generic("GET","/api/provider-nodes")
+        if c!=200: state.pop(chat,None); send(chat,"⚠️ Password sekarang salah, bot belum tersambung. Ulangi dari menu."); return
+        cfg=load_conf(); cfg["dashboard_password"]=cur; save_conf(cfg)
+        state[chat]={"step":"chpw_new","current":cur}
+        send(chat,"✅ Bot tersambung lagi. Sekarang kirim <b>password baru</b> (minimal 8 karakter), atau kirim /skip kalau nggak jadi ganti.",None); return
+    if step == "chpw_new":
+        flow=state.pop(chat,None); new=text.strip()
+        if new=="/skip": send(chat,"Oke, password tetap. Bot sudah tersambung."); return
         if len(new)<8: send(chat,"⚠️ Password minimal 8 karakter. Ulangi dari menu."); return
-        cfg=load_conf(); r=Router(cfg.get("dashboard_password",""))
-        c,d=r.generic("POST","/api/auth/change-password",{"currentPassword":cfg.get("dashboard_password",""),"newPassword":new})
-        if c not in (200,204): c,d=r.generic("PUT","/api/settings/password",{"currentPassword":cfg.get("dashboard_password",""),"newPassword":new})
+        r=Router(flow["current"])
+        c,d=r.generic("PUT","/api/settings",{"currentPassword":flow["current"],"newPassword":new})
         if c in (200,204):
-            cfg["dashboard_password"]=new; save_conf(cfg)
+            cfg=load_conf(); cfg["dashboard_password"]=new; save_conf(cfg)
             send(chat,"✅ Password dashboard berhasil diganti. Hapus pesan password tadi dari chat ya.")
         else: send(chat,f"⚠️ Gagal ganti password ({c}): {str(d)[:180]}")
         return
@@ -340,8 +347,8 @@ def handle_cb(chat, uid, data, cb_id, mid=None):
         try: urllib.request.urlopen(req,timeout=120).read(); send(chat,"✅ Backup terkirim. Simpan di tempat aman, isinya sensitif.")
         except Exception as e: send(chat,f"⚠️ Gagal kirim backup: {e}")
     elif data == "chpw":
-        state[chat]={"step":"chpw"}
-        send(chat,"🔐 Kirim <b>password dashboard baru</b> (minimal 8 karakter). Setelah berhasil, hapus pesan itu.",None)
+        state[chat]={"step":"chpw_current"}
+        send(chat,"🔐 Kirim <b>password dashboard lo yang sekarang</b> dulu buat nyambungin bot. Setelah berhasil, hapus pesan itu.",None)
     elif data == "help":
         send(chat, "❓ <b>Bantuan</b>\n• /menu — menu utama\n• /batal — batalkan proses tambah provider\n• Tambah Provider: nama → base URL → API key (bulk) → model (bulk/opsional)")
 
