@@ -382,6 +382,170 @@ small{color:#a9a496}</style></head><body><div class="card">
 <p><small>Token disimpan di server (chmod 600), tidak ditampilkan lagi. Setelah simpan, buka bot kamu dan kirim /start.</small></p>
 </div></body></html>"""
 
+
+# --- Sidebar clone: upstream Sidebar.svelte/nav.ts structure & sizes ---
+_ICONS = {
+ "api": "<circle cx='12' cy='12' r='2.2'/><path d='M12 9.8V5M12 19v-4.8M9.8 12H5M19 12h-4.8'/><rect x='9.5' y='2.5' width='5' height='5' rx='1' transform='rotate(45 12 5)'/><rect x='9.5' y='16.5' width='5' height='5' rx='1' transform='rotate(45 12 19)'/><rect x='2.5' y='9.5' width='5' height='5' rx='1' transform='rotate(45 5 12)'/><rect x='16.5' y='9.5' width='5' height='5' rx='1' transform='rotate(45 19 12)'/>",
+ "dns": "<rect x='3' y='4' width='18' height='7' rx='2'/><rect x='3' y='13' width='18' height='7' rx='2'/><path d='M7 7.5h.01M7 16.5h.01'/>",
+ "layers": "<path d='m12 3 9 5-9 5-9-5 9-5Z'/><path d='m3 13 9 5 9-5'/>",
+ "bar_chart": "<path d='M5 20v-7M10 20V6M15 20v-10M20 20V9'/>",
+ "data_usage": "<path d='M20.5 12a8.5 8.5 0 1 1-2.5-6'/><path d='M12 12 18 6'/>",
+ "savings": "<path d='M4 13a7 6 0 0 1 13-2l3-1-1 4a6 6 0 0 1-2 4l-1 3h-3l-1-2H9l-1 2H5l1-3a6 6 0 0 1-2-5Z'/><circle cx='15' cy='10' r='.6' fill='currentColor'/>",
+ "terminal": "<rect x='3' y='4' width='18' height='16' rx='2'/><path d='m7 9 3 3-3 3M13 15h4'/>",
+ "shield_lock": "<path d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z'/><rect x='9.5' y='11' width='5' height='4' rx='1'/><path d='M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11'/>",
+ "security": "<path d='M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z'/><path d='m9.5 12 2 2 3.5-4'/>",
+ "history": "<path d='M3.5 12a8.5 8.5 0 1 1 2.5 6'/><path d='M3.5 12H7M3.5 12l2-3.5M12 8v4l3 2'/>",
+ "redeem": "<rect x='3' y='8' width='18' height='4'/><path d='M5 12v9h14v-9M12 8v13M12 8s-4.5 0-4.5-2.5S12 3 12 8Zm0 0s4.5 0 4.5-2.5S12 3 12 8Z'/>",
+ "language": "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/>",
+ "notifications": "<path d='M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16l-2-3Z'/><path d='M10 21a2.2 2.2 0 0 0 4 0'/>",
+ "send": "<path d='m22 2-7 20-4-9-9-4Z'/><path d='M22 2 11 13'/>",
+ "perm_media": "<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='m5 19 5-5 3 3 3-3 3 3'/>",
+ "lan": "<rect x='9' y='3' width='6' height='6' rx='1'/><rect x='3' y='15' width='6' height='6' rx='1'/><rect x='15' y='15' width='6' height='6' rx='1'/><path d='M12 9v3M6 15v-3h12v3'/>",
+ "extension": "<path d='M10 4a2 2 0 1 1 4 0h6v6a2 2 0 1 0 0 4v6h-6a2 2 0 1 1-4 0H4v-6a2 2 0 1 0 0-4V4h6Z'/>",
+ "settings": "<circle cx='12' cy='12' r='3'/><path d='M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1'/>",
+ "data_array": "<path d='M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-2'/>",
+ "brush": "<path d='m14 5 5 5L10 19H5v-5l9-9Z'/><path d='m12 7 5 5'/>",
+ "record_voice_over": "<circle cx='10' cy='8' r='4'/><path d='M3 21c0-3.5 3-6 7-6M17 5a5 5 0 0 1 0 7M19.5 2.5a9 9 0 0 1 0 12'/>",
+ "mic": "<rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5 11a7 7 0 0 0 14 0M12 18v3'/>",
+ "movie": "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 9h18M3 15h18M8 5v14M16 5v14'/>",
+ "psychology": "<circle cx='12' cy='12' r='3'/><path d='M12 3a9 9 0 1 0 9 9'/>",
+ "travel_explore": "<circle cx='11' cy='11' r='7'/><path d='m21 21-4.3-4.3M11 7l1.5 4L11 15l-1.5-4L11 7Z'/>",
+}
+def _ic(name):
+    return ("<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' "
+            "stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' style='flex:none'>"
+            + _ICONS[name] + "</svg>")
+def _row(href, icon, label, badge=None, active=False):
+    st = ("display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;"
+          "text-decoration:none;font-size:13px;position:relative;margin-bottom:2px;")
+    st += "background:#17181d;border:1px solid #26272e;color:#fff" if active else "border:1px solid transparent;color:#b8b8c0"
+    bar = "<span style='position:absolute;left:-1px;top:20%;height:60%;width:3px;border-radius:2px;background:#3b82f6'></span>" if active else ""
+    bd = (f"<span style='margin-left:auto;flex:none;border-radius:999px;padding:2px 6px;font-size:10px;"
+          f"font-weight:600;background:#1d1e24;color:#8e8e97'>{badge}</span>") if badge else ""
+    return f"<a href='{href}' style='{st}'>{bar}{_ic(icon)}<span style='flex:1'>{label}</span>{bd}</a>"
+def _group(label, rows):
+    return (f"<div style='padding-top:12px;margin-top:8px'><button onclick=\"var e=this.nextElementSibling;"
+            f"e.style.display=e.style.display=='none'?'block':'none'\" style='display:flex;align-items:center;gap:6px;"
+            f"padding:0 12px;margin-bottom:8px;background:none;border:0;cursor:pointer;color:rgba(154,154,163,.75);"
+            f"font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase'>{label}"
+            f"<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg></button>"
+            f"<div>{rows}</div></div>")
+def sidebar_html(api_keys, active_conn, total_conn):
+    main = "".join([
+        _row("/dashboard/endpoint", "api", "Endpoint &amp; Kunci", str(api_keys) if api_keys else None),
+        _row("/dashboard/providers", "dns", "Penyedia", f"{active_conn} / {total_conn}" if total_conn else None),
+        _row("/dashboard/combos", "layers", "Combo &amp; Adaptor Vision"),
+        _row("/dashboard/usage", "bar_chart", "Pemakaian"),
+        _row("/dashboard/quota", "data_usage", "Pelacak Kuota"),
+        _row("/dashboard/token-saver", "savings", "Penghemat Token"),
+        _row("/dashboard/cli-tools", "terminal", "Alat CLI"),
+    ])
+    adv = "".join([
+        _row("/dashboard/security", "shield_lock", "Keamanan"),
+        _row("/dashboard/security-log", "security", "Log Keamanan"),
+        _row("/dashboard/audit-log", "history", "Log Audit"),
+        _row("/dashboard/free-tier", "redeem", "Paket Gratis"),
+        _row("/dashboard/webexec", "language", "Eksekutor Web"),
+        _row("/dashboard/webhooks", "notifications", "Webhook"),
+        _row("/telegram-connect", "send", "Telegram Connect", active=True),
+    ])
+    media_children = "".join([
+        _row("/dashboard/media-providers/embedding", "data_array", "Embedding"),
+        _row("/dashboard/media-providers/image", "brush", "Teks ke Gambar"),
+        _row("/dashboard/media-providers/tts", "record_voice_over", "Text To Speech"),
+        _row("/dashboard/media-providers/stt", "mic", "Speech To Text"),
+        _row("/dashboard/media-providers/video", "movie", "Video"),
+        _row("/dashboard/media-providers/systemone", "psychology", "System One"),
+        _row("/dashboard/media-providers/web", "travel_explore", "Web Fetch &amp; Search"),
+    ])
+    media = (f"<button onclick=\"var e=document.getElementById('media-kids');"
+             f"e.style.display=e.style.display=='none'?'block':'none'\" style='display:flex;align-items:center;gap:8px;"
+             f"width:100%;padding:6px 12px;border-radius:8px;background:none;border:1px solid transparent;cursor:pointer;"
+             f"color:#b8b8c0;font-size:13px;text-align:left'>{_ic('perm_media')}<span style='flex:1'>Penyedia Media</span>"
+             f"<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg></button>"
+             f"<div id='media-kids' style='display:none;padding-left:16px'>{media_children}</div>")
+    system = media + "".join([
+        _row("/dashboard/proxy-pools", "lan", "Proxy Pool"),
+        _row("/dashboard/skills", "extension", "Skill"),
+        _row("/dashboard/console-log", "terminal", "Log Konsol"),
+        _row("/dashboard/profile", "settings", "Pengaturan"),
+    ])
+    return (
+      "<div id='drawer' onclick=\"if(event.target===this)this.style.display='none'\" "
+      "style='display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);backdrop-filter:blur(4px)'>"
+      "<aside style='width:240px;max-width:85vw;height:100%;display:flex;flex-direction:column;overflow:hidden;"
+      "background:#0d0e11;border-right:1px solid #23242a;box-sizing:border-box'>"
+      "<div style='display:flex;align-items:center;gap:8px;padding:20px 24px 8px'>"
+      "<span style='width:12px;height:12px;border-radius:50%;background:#FF5F56'></span>"
+      "<span style='width:12px;height:12px;border-radius:50%;background:#FFBD2E'></span>"
+      "<span style='width:12px;height:12px;border-radius:50%;background:#27C93F'></span></div>"
+      "<div style='padding:16px 24px'><a href='/dashboard/endpoint' style='display:flex;align-items:center;gap:12px;text-decoration:none'>"
+      "<span style='width:36px;height:36px;flex:none;border-radius:10px;background:#17181c;border:1px solid #26272e;"
+      "display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;box-sizing:border-box'>"
+      "<img src='/telegram-logo.jpg' style='width:100%;height:100%;object-fit:contain'></span>"
+      "<span style='min-width:0'><span style='display:block;font-size:16px;font-weight:600;letter-spacing:-.02em;color:#f5f5f7;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>Nexora 9RouterX</span>"
+      "<span style='display:block;font-size:12px;color:#9a9aa3;line-height:1.25'>v1.8.1</span></span></a></div>"
+      f"<nav style='flex:1;min-height:0;padding:8px 16px;overflow-y:auto'>{main}{_group('Fitur Lanjutan', adv)}{_group('Sistem', system)}</nav>"
+      "<div style='padding:16px;padding-top:12px;border-top:1px solid #23242a'>"
+      "<div style='margin-bottom:8px'><span style='display:inline-flex;align-items:center;gap:6px;border-radius:999px;"
+      "border:1px solid #2c2d34;background:#141519;padding:4px 10px;font-family:monospace;font-size:11px;letter-spacing:.08em;color:#f5f5f7'>"
+      "<span style='width:6px;height:6px;border-radius:50%;background:#30d158'></span>gateway · healthy</span></div>"
+      "<div style='padding:10px;border-radius:10px;background:#141519;border:1px solid #23242a;display:flex;align-items:center;justify-content:space-between'>"
+      f"<div><p style='margin:0;font-size:11px;color:#9a9aa3;text-transform:uppercase;letter-spacing:.05em'>Penyedia</p>"
+      f"<p style='margin:2px 0 0;font-size:12px;font-weight:600;color:#f5f5f7'>{active_conn} <span style='color:#9a9aa3;font-weight:400'>/ {total_conn} aktif</span></p></div>"
+      "<svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#3b82f6' stroke-width='2'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='3' fill='#3b82f6'/></svg></div>"
+      "<p style='margin:8px 0 0;font-size:10px;line-height:1.25;color:#9a9aa3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>"
+      "<a href='https://github.com/museplenger/9routerx' target='_blank' rel='noopener' style='color:inherit;text-decoration:none'>"
+      "all source code port and modification by https://github.com/yanstd888/</a></p>"
+      "</div></aside></div>")
+
+def telegram_page(ids):
+    api_keys = active_conn = total_conn = 0
+    try:
+        r = router()
+        _c, conns = r.generic("GET", "/api/connections")
+        if isinstance(conns, list):
+            total_conn = len(conns)
+            active_conn = sum(1 for x in conns if isinstance(x, dict) and x.get("isActive"))
+        _c, keys = r.generic("GET", "/api/keys")
+        if isinstance(keys, list): api_keys = len(keys)
+        elif isinstance(keys, dict): api_keys = len(keys.get("keys", []))
+    except Exception:
+        pass
+    return f"""<!doctype html><html lang=id><meta charset=utf-8>
+<meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Nexora 9RouterX - Telegram Connect</title>
+<style>body{{font-family:system-ui;background:#0e0f11;color:#f5f5f7;margin:0}}
+main{{max-width:720px;margin:auto;padding:28px 20px 60px}}
+.card{{background:#17181c;border:1px solid #26272e;border-radius:18px;padding:20px;margin:14px 0}}
+.row{{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26272e}}
+.mut{{color:#9a9aa3}}.ok{{color:#30d158}}
+.btn{{display:inline-block;background:#ff7a00;color:#111;font-weight:700;padding:12px 18px;border-radius:12px;text-decoration:none}}
+input{{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0e0f11;color:#fff;box-sizing:border-box}}
+</style><main>
+<div style='display:flex;align-items:center;gap:16px;margin-bottom:20px'>
+<a href='#' onclick="document.getElementById('drawer').style.display='block';return false"
+ style='color:#fff;text-decoration:none;font-size:26px;line-height:1'>&#9776;</a>
+<span class=mut>Dasbor / Telegram Connect</span></div>
+{sidebar_html(api_keys, active_conn, total_conn)}
+<div style='display:flex;align-items:center;gap:14px'><img src=/telegram-logo.jpg width=56 style='border-radius:14px'>
+<div><h1 style='margin:0'>Nexora 9RouterX</h1><div class=mut>Telegram Connect</div></div></div>
+<div class=card><h2 style='margin-top:0'>Bot terhubung</h2>
+<div class=row><span class=mut>Status</span><b class=ok>Aktif</b></div>
+<div class=row><span class=mut>ID Telegram terdaftar</span><code>{ids}</code></div>
+<div class=row><span class=mut>Bot token</span><code>tersimpan aman</code></div>
+<div class=row><span class=mut>Connect</span><span>1x (terkunci)</span></div></div>
+<div class=card><h3 style='margin-top:0'>Kelola dari Telegram</h3>
+<p class=mut>Provider, model, proxy, API key, combo, test model, statistik, backup ZIP, dan ganti password, semua dari bot. Bot juga ngabarin otomatis kalau ada error baru.</p></div>
+<p><a class=btn href='/dashboard'>Kembali ke Dasbor</a></p>
+<div class=card><h3 style='margin-top:0'>Ganti token bot</h3><form method=post>
+<p><input name=dashboard_password type=password placeholder='Password login dashboard' required></p>
+<p><input name=bot_token placeholder='Token bot baru dari BotFather' required></p>
+<input type=hidden name=allowed_ids value='{ids}'>
+<button class=btn type=submit style='border:0;cursor:pointer'>Ganti token</button></form></div>
+</main></html>"""
+
+
 class Setup(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -395,7 +559,7 @@ class Setup(BaseHTTPRequestHandler):
         cfg=load_conf()
         if cfg.get("bot_token"):
             ids=", ".join(str(x) for x in cfg.get("allowed_ids",[]))
-            page=f"""<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Nexora 9RouterX - Telegram Connect</title><style>body{{font-family:system-ui;background:#0e0f11;color:#f5f5f7;margin:0}}main{{max-width:720px;margin:auto;padding:28px 20px 60px}}.card{{background:#17181c;border:1px solid #26272e;border-radius:18px;padding:20px;margin:14px 0}}.row{{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #26272e}}.mut{{color:#9a9aa3}}.ok{{color:#30d158}}.btn{{display:inline-block;background:#ff7a00;color:#111;font-weight:700;padding:12px 18px;border-radius:12px;text-decoration:none}}</style><main><div style='display:flex;align-items:center;gap:16px;margin-bottom:20px'><a href='/dashboard' style='color:#fff;text-decoration:none;font-size:26px;line-height:1'>&#9776;</a><span class=mut>Dasbor / Telegram Connect</span></div><div style='display:flex;align-items:center;gap:14px'><img src=/telegram-logo.jpg width=56 style='border-radius:14px'><div><h1 style='margin:0'>Nexora 9RouterX</h1><div class=mut>Telegram Connect</div></div></div><div class=card><h2 style='margin-top:0'>Bot terhubung</h2><div class=row><span class=mut>Status</span><b class=ok>Aktif</b></div><div class=row><span class=mut>ID Telegram terdaftar</span><code>{ids}</code></div><div class=row><span class=mut>Bot token</span><code>tersimpan aman</code></div><div class=row><span class=mut>Connect</span><span>1x (terkunci)</span></div></div><div class=card><h3 style='margin-top:0'>Kelola dari Telegram</h3><p class=mut>Provider, model, proxy, API key, combo, test model, statistik, backup ZIP, dan ganti password, semua dari bot. Bot juga ngabarin otomatis kalau ada error baru.</p></div><p><a class=btn href='/dashboard'>Kembali ke Dasbor</a></p><div class=card><h3 style='margin-top:0'>Ganti token bot</h3><form method=post><p><input name=dashboard_password type=password placeholder='Password login dashboard' required style='width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0e0f11;color:#fff;box-sizing:border-box'></p><p><input name=bot_token placeholder='Token bot baru dari BotFather' required style='width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#0e0f11;color:#fff;box-sizing:border-box'></p><input type=hidden name=allowed_ids value='{ids}'><button class=btn type=submit style='border:0;cursor:pointer'>Ganti token</button></form></div></main></html>"""
+            page = telegram_page(ids)
             body=page.encode()
         else:
             body = PAGE.encode()
