@@ -41,13 +41,18 @@
       document.querySelectorAll('div,a,h1,h2,h3,span,p').forEach(function(e){if(/Your Logo|Sponsorship|^Sponsor$/.test(e.textContent.trim())&&e.children.length<3){var c=e.closest('div');for(var i=0;i<4&&c;i++){if(c.getBoundingClientRect().height>40&&c.getBoundingClientRect().height<220){c.style.display='none';break;}c=c.parentElement;}}});
       // sidebar bisa gulir
       document.querySelectorAll('aside,nav').forEach(function(e){e.style.overflowY='auto';});
-      // tautan bawah: grup telegram, github, docs, donasi
-      if(!document.getElementById('nexora-links')){
-        var foot=document.createElement('div');foot.id='nexora-links';
-        foot.style.cssText='position:fixed;left:12px;bottom:72px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;font-size:11px;max-width:210px';
-        [['Grup Telegram','https://t.me/NexoraRounter'],['GitHub','https://github.com/museplenger/nexora-9routerx'],['Dokumentasi','https://github.com/museplenger/nexora-9routerx#readme'],['Donasi','https://t.me/NexoraRounter']].forEach(function(l){var a=document.createElement('a');a.textContent=l[0];a.href=l[1];a.target='_blank';a.style.cssText='padding:6px 10px;border-radius:999px;background:rgba(20,20,25,.85);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.15)';foot.appendChild(a);});
-        document.body.appendChild(foot);
-      }
+
+      // arahkan tautan bawaan ke punya Nexora
+      document.querySelectorAll('a').forEach(function(a){
+        var t=a.textContent.trim().toLowerCase(),h=a.href||'';
+        if(t==='docs'||t==='dokumentasi') a.href='https://github.com/museplenger/nexora-9routerx#readme';
+        else if(t==='github') a.href='https://github.com/museplenger/nexora-9routerx';
+        else if(/telegram|aiclub/.test(t)||/t\.me/.test(h)) a.href='https://t.me/NexoraRounter';
+        else if(/github\.com/.test(h)) a.href='https://github.com/museplenger/nexora-9routerx';
+      });
+      document.querySelectorAll('button,div,span').forEach(function(e){
+        if(e.children.length===0&&/Bergabung di Telegram/.test(e.textContent)) e.textContent='Bergabung di Telegram — Nexora';
+      });
     }catch(e){}
     busy=false;
   }
